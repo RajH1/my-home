@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f4ef">
+    <meta
+      name="description"
+      content="Your home dashboard for the week ahead, calendar, tasks, and shopping."
+    >
+    <title>Home — Your everyday dashboard</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #26352f;
+        --muted: #78827b;
+        --paper: #f5f4ef;
+        --card: #fffefa;
+        --line: #e9e8e1;
+        --green: #587563;
+        --green-soft: #edf2ed;
+        --peach: #f5e9dd;
+        --shadow: 0 18px 50px rgb(46 57 49 / 5%);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background:
+          radial-gradient(ellipse at 86% 0%, rgb(226 232 219 / 55%), transparent 35rem),
+          var(--paper);
+        color: var(--ink);
+        font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .page {
+        width: min(1120px, calc(100% - 48px));
+        margin: 0 auto;
+        padding: 24px 0 32px;
+      }
+
+      .topbar,
+      .brand,
+      .date-label,
+      .placeholder {
+        display: flex;
+        align-items: center;
+      }
+
+      .topbar {
+        justify-content: space-between;
+        margin-bottom: 20px;
+      }
+
+      .brand {
+        gap: 12px;
+        color: var(--ink);
+        font-size: 15px;
+        font-weight: 650;
+        letter-spacing: -0.02em;
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 36px;
+        height: 36px;
+        place-items: center;
+        border-radius: 12px;
+        background: var(--green);
+        color: white;
+      }
+
+      .date-label {
+        gap: 8px;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 550;
+      }
+
+      .dashboard {
+        display: grid;
+        grid-template-columns: minmax(0, 1.8fr) minmax(260px, 1fr);
+        gap: 20px;
+        align-items: start;
+      }
+
+      .side-panels {
+        display: grid;
+        gap: 20px;
+      }
+
+      .card {
+        overflow: hidden;
+        border: 1px solid rgb(233 232 225 / 85%);
+        border-radius: 18px;
+        background: var(--card);
+        box-shadow: var(--shadow);
+      }
+
+      .card-header {
+        padding: 14px 18px;
+      }
+
+      .section-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+        font-size: 15px;
+        font-weight: 650;
+        letter-spacing: -0.02em;
+      }
+
+      .icon-wrap {
+        display: grid;
+        width: 32px;
+        height: 32px;
+        place-items: center;
+        border-radius: 10px;
+        background: var(--green-soft);
+        color: var(--green);
+      }
+
+      .shopping .icon-wrap {
+        background: var(--peach);
+        color: #a26d48;
+      }
+
+      .calendar-frame {
+        display: block;
+        width: 100%;
+        height: min(68vh, 620px);
+        min-height: 500px;
+        border: 0;
+        border-top: 1px solid var(--line);
+        background: #fffefa;
+      }
+
+      .placeholder {
+        min-height: 70px;
+        gap: 12px;
+        justify-content: center;
+        padding: 12px 18px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+      }
+
+      .placeholder-icon {
+        display: grid;
+        width: 30px;
+        height: 30px;
+        flex: 0 0 30px;
+        place-items: center;
+        border: 1px dashed #d9ddd5;
+        border-radius: 12px;
+        color: #8b988d;
+      }
+
+      .placeholder-message {
+        color: #56635b;
+        font-size: 13px;
+      }
+
+      svg {
+        display: block;
+      }
+
+      @media (max-width: 860px) {
+        .page {
+          width: min(100% - 32px, 760px);
+        }
+
+        .dashboard {
+          grid-template-columns: 1fr;
+        }
+
+        .side-panels {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 16px;
+        }
+      }
+
+      @media (max-width: 520px) {
+        .date-label {
+          font-size: 11px;
+        }
+
+        .side-panels {
+          grid-template-columns: 1fr;
+        }
+
+        .placeholder {
+          min-height: 64px;
+        }
+
+        .calendar-frame {
+          height: 62vh;
+          min-height: 500px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="m3.5 10 8.5-7 8.5 7v10.5h-6v-7h-5v7h-6V10Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span>little home</span>
+        </div>
+        <div class="date-label">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="3.5" y="5" width="17" height="16" rx="2.5" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M7.5 3v4M16.5 3v4M3.5 10h17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <time id="today"></time>
+        </div>
+      </header>
+
+      <div class="dashboard">
+        <section class="card calendar" aria-labelledby="calendar-heading">
+          <div class="card-header">
+            <h2 class="section-title" id="calendar-heading">
+              <span class="icon-wrap" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+                  <rect x="3.5" y="5" width="17" height="16" rx="2.5" stroke="currentColor" stroke-width="1.7"/>
+                  <path d="M7.5 3v4M16.5 3v4M3.5 10h17M8 14h2M14 14h2M8 17h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                </svg>
+              </span>
+              Calendar
+            </h2>
+          </div>
+          <iframe
+            class="calendar-frame"
+            title="Google Calendar"
+            src="https://calendar.google.com/calendar/embed?src=primary&amp;ctz=UTC&amp;mode=WEEK"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+          ></iframe>
+        </section>
+
+        <div class="side-panels">
+          <section class="card todos" aria-labelledby="todos-heading">
+            <div class="card-header">
+              <h2 class="section-title" id="todos-heading">
+                <span class="icon-wrap" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+                    <path d="m7 12 3.2 3.2L17.5 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/>
+                  </svg>
+                </span>
+                To-dos
+              </h2>
+            </div>
+            <div class="placeholder">
+              <span class="placeholder-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="placeholder-message">No tasks yet</span>
+            </div>
+          </section>
+
+          <section class="card shopping" aria-labelledby="shopping-heading">
+            <div class="card-header">
+              <h2 class="section-title" id="shopping-heading">
+                <span class="icon-wrap" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+                    <path d="M4 8.5h16l-1.2 11H5.2L4 8.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                    <path d="M9 9V6a3 3 0 0 1 6 0v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                  </svg>
+                </span>
+                Shopping list
+              </h2>
+            </div>
+            <div class="placeholder">
+              <span class="placeholder-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="placeholder-message">No items yet</span>
+            </div>
+          </section>
+        </div>
+      </div>
+
+    </main>
+    <script>
+      const today = new Date();
+      const dateFormatter = new Intl.DateTimeFormat(undefined, {
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+      });
+      document.getElementById("today").textContent = dateFormatter.format(today);
+      document.getElementById("today").dateTime = today.toISOString().slice(0, 10);
+    </script>
+  </body>
+</html>
