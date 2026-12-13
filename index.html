@@ -44,34 +44,14 @@
       }
 
       .topbar,
-      .brand,
-      .date-label,
-      .placeholder {
+      .date-label {
         display: flex;
         align-items: center;
       }
 
       .topbar {
-        justify-content: space-between;
+        justify-content: flex-end;
         margin-bottom: 20px;
-      }
-
-      .brand {
-        gap: 12px;
-        color: var(--ink);
-        font-size: 15px;
-        font-weight: 650;
-        letter-spacing: -0.02em;
-      }
-
-      .brand-mark {
-        display: grid;
-        width: 36px;
-        height: 36px;
-        place-items: center;
-        border-radius: 12px;
-        background: var(--green);
-        color: white;
       }
 
       .date-label {
@@ -130,6 +110,108 @@
         color: #a26d48;
       }
 
+      .list-form {
+        display: flex;
+        gap: 8px;
+        padding: 0 18px 14px;
+      }
+
+      .list-input {
+        min-width: 0;
+        flex: 1;
+        padding: 9px 11px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: white;
+        color: var(--ink);
+        font: inherit;
+        font-size: 13px;
+      }
+
+      .list-input:focus-visible,
+      .add-button:focus-visible,
+      .remove-button:focus-visible,
+      .list-item input:focus-visible {
+        outline: 2px solid var(--green);
+        outline-offset: 2px;
+      }
+
+      .add-button {
+        padding: 8px 13px;
+        border: 0;
+        border-radius: 10px;
+        background: var(--green);
+        color: white;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .item-list {
+        display: grid;
+        gap: 1px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .list-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+        padding: 8px 18px;
+        border-top: 1px solid var(--line);
+      }
+
+      .list-item input {
+        width: 17px;
+        height: 17px;
+        flex: 0 0 17px;
+        accent-color: var(--green);
+      }
+
+      .item-text {
+        flex: 1;
+        overflow-wrap: anywhere;
+        font-size: 13px;
+      }
+
+      .list-item.completed .item-text {
+        color: var(--muted);
+        text-decoration: line-through;
+      }
+
+      .remove-button {
+        padding: 5px 8px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--muted);
+        font: inherit;
+        font-size: 12px;
+        cursor: pointer;
+      }
+
+      .remove-button:hover {
+        background: var(--green-soft);
+        color: var(--ink);
+      }
+
+      .empty-state {
+        margin: 0;
+        padding: 0 18px 16px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .storage-status {
+        margin: 0 0 14px;
+        color: #9a4f38;
+        font-size: 13px;
+      }
+
       .calendar-frame {
         display: block;
         width: 100%;
@@ -138,31 +220,6 @@
         border: 0;
         border-top: 1px solid var(--line);
         background: #fffefa;
-      }
-
-      .placeholder {
-        min-height: 70px;
-        gap: 12px;
-        justify-content: center;
-        padding: 12px 18px;
-        border-top: 1px solid var(--line);
-        color: var(--muted);
-      }
-
-      .placeholder-icon {
-        display: grid;
-        width: 30px;
-        height: 30px;
-        flex: 0 0 30px;
-        place-items: center;
-        border: 1px dashed #d9ddd5;
-        border-radius: 12px;
-        color: #8b988d;
-      }
-
-      .placeholder-message {
-        color: #56635b;
-        font-size: 13px;
       }
 
       svg {
@@ -193,10 +250,6 @@
           grid-template-columns: 1fr;
         }
 
-        .placeholder {
-          min-height: 64px;
-        }
-
         .calendar-frame {
           height: 62vh;
           min-height: 500px;
@@ -207,14 +260,6 @@
   <body>
     <main class="page">
       <header class="topbar">
-        <div class="brand">
-          <span class="brand-mark" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-              <path d="m3.5 10 8.5-7 8.5 7v10.5h-6v-7h-5v7h-6V10Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
-            </svg>
-          </span>
-          <span>little home</span>
-        </div>
         <div class="date-label">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <rect x="3.5" y="5" width="17" height="16" rx="2.5" stroke="currentColor" stroke-width="1.6"/>
@@ -223,6 +268,8 @@
           <time id="today"></time>
         </div>
       </header>
+
+      <p class="storage-status" id="storage-status" role="status" aria-live="polite" hidden></p>
 
       <div class="dashboard">
         <section class="card calendar" aria-labelledby="calendar-heading">
@@ -240,7 +287,7 @@
           <iframe
             class="calendar-frame"
             title="Google Calendar"
-            src="https://calendar.google.com/calendar/embed?src=primary&amp;ctz=UTC&amp;mode=WEEK"
+            src="https://calendar.google.com/calendar/embed?src=primary&amp;ctz=UTC&amp;mode=DAY"
             loading="lazy"
             referrerpolicy="no-referrer-when-downgrade"
           ></iframe>
@@ -259,14 +306,12 @@
                 To-dos
               </h2>
             </div>
-            <div class="placeholder">
-              <span class="placeholder-icon" aria-hidden="true">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
-                  <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-                </svg>
-              </span>
-              <span class="placeholder-message">No tasks yet</span>
-            </div>
+            <form class="list-form" data-list="todos">
+              <input class="list-input" name="item" type="text" placeholder="Add a to-do" aria-label="New to-do" maxlength="200" required>
+              <button class="add-button" type="submit">Add</button>
+            </form>
+            <ul class="item-list" id="todos-list" aria-label="To-do items"></ul>
+            <p class="empty-state" id="todos-empty">No tasks yet</p>
           </section>
 
           <section class="card shopping" aria-labelledby="shopping-heading">
@@ -281,14 +326,12 @@
                 Shopping list
               </h2>
             </div>
-            <div class="placeholder">
-              <span class="placeholder-icon" aria-hidden="true">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
-                  <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-                </svg>
-              </span>
-              <span class="placeholder-message">No items yet</span>
-            </div>
+            <form class="list-form" data-list="shopping">
+              <input class="list-input" name="item" type="text" placeholder="Add an item" aria-label="New shopping item" maxlength="200" required>
+              <button class="add-button" type="submit">Add</button>
+            </form>
+            <ul class="item-list" id="shopping-list" aria-label="Shopping items"></ul>
+            <p class="empty-state" id="shopping-empty">No items yet</p>
           </section>
         </div>
       </div>
@@ -303,6 +346,100 @@
       });
       document.getElementById("today").textContent = dateFormatter.format(today);
       document.getElementById("today").dateTime = today.toISOString().slice(0, 10);
+
+      const storageKey = "home-dashboard-lists";
+      const storageStatus = document.getElementById("storage-status");
+      const lists = { todos: [], shopping: [] };
+
+      function showStorageError(action) {
+        storageStatus.textContent = `Your lists could not be ${action}. They are only available until this page is closed.`;
+        storageStatus.hidden = false;
+      }
+
+      function saveLists() {
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(lists));
+          storageStatus.hidden = true;
+        } catch (error) {
+          showStorageError("saved");
+        }
+      }
+
+      try {
+        const savedLists = localStorage.getItem(storageKey);
+        if (savedLists) {
+          const parsedLists = JSON.parse(savedLists);
+          for (const listName of Object.keys(lists)) {
+            if (!Array.isArray(parsedLists[listName]) || !parsedLists[listName].every((item) =>
+              item && typeof item.text === "string" && typeof item.completed === "boolean"
+            )) {
+              throw new Error("Saved list data is invalid.");
+            }
+            lists[listName] = parsedLists[listName];
+          }
+        }
+      } catch (error) {
+        showStorageError("loaded");
+      }
+
+      function renderList(listName) {
+        const listElement = document.getElementById(`${listName}-list`);
+        const emptyMessage = document.getElementById(`${listName}-empty`);
+        listElement.replaceChildren();
+        emptyMessage.hidden = lists[listName].length > 0;
+
+        lists[listName].forEach((item, index) => {
+          const row = document.createElement("li");
+          row.className = `list-item${item.completed ? " completed" : ""}`;
+
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.checked = item.completed;
+          checkbox.setAttribute("aria-label", `Mark ${item.text} ${item.completed ? "incomplete" : "complete"}`);
+          checkbox.addEventListener("change", () => {
+            lists[listName][index].completed = checkbox.checked;
+            saveLists();
+            renderList(listName);
+          });
+
+          const text = document.createElement("span");
+          text.className = "item-text";
+          text.textContent = item.text;
+
+          const removeButton = document.createElement("button");
+          removeButton.className = "remove-button";
+          removeButton.type = "button";
+          removeButton.textContent = "Remove";
+          removeButton.setAttribute("aria-label", `Remove ${item.text}`);
+          removeButton.addEventListener("click", () => {
+            lists[listName].splice(index, 1);
+            saveLists();
+            renderList(listName);
+          });
+
+          row.append(checkbox, text, removeButton);
+          listElement.append(row);
+        });
+      }
+
+      document.querySelectorAll(".list-form").forEach((form) => {
+        form.addEventListener("submit", (event) => {
+          event.preventDefault();
+          const listName = form.dataset.list;
+          const input = form.querySelector(".list-input");
+          const text = input.value.trim();
+          if (!text) return;
+
+          lists[listName].push({ text, completed: false });
+          input.value = "";
+          saveLists();
+          renderList(listName);
+          input.focus();
+        });
+      });
+
+      renderList("todos");
+      renderList("shopping");
     </script>
   </body>
 </html>
