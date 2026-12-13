@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f4ef">
+    <title>To-dos — Home</title>
+    <link rel="stylesheet" href="subpages.css">
+  </head>
+  <body data-page="list">
+    <main class="page">
+      <header class="topbar">
+        <a href="index.html">← Home</a>
+        <a href="chores.html">Chore chart</a>
+      </header>
+
+      <p class="storage-status" id="storage-status" role="status" aria-live="polite" hidden></p>
+      <div class="page-title-row">
+        <h1 class="page-title" id="list-title">To-dos</h1>
+        <button class="copy-button copy-list-button" type="button" data-list="todos">Copy all</button>
+      </div>
+
+      <section class="card" aria-labelledby="list-title">
+        <form class="list-form" id="detail-form" data-list="todos">
+          <input class="list-input" id="detail-input" type="text" maxlength="200" required>
+          <button class="add-button" type="submit">Add</button>
+        </form>
+        <div id="todos-detail">
+          <ul class="item-list" id="todos-list" aria-label="To-do items"></ul>
+          <p class="empty-state" id="todos-empty">No tasks yet</p>
+        </div>
+        <div id="shopping-detail" hidden>
+          <ul class="item-list" id="shopping-list" aria-label="Shopping items"></ul>
+          <p class="empty-state" id="shopping-empty">No items yet</p>
+        </div>
+      </section>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>

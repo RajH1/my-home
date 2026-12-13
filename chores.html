@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f4ef">
+    <title>Chore chart — Home</title>
+    <link rel="stylesheet" href="subpages.css">
+  </head>
+  <body data-page="chores">
+    <main class="page">
+      <header class="topbar">
+        <a href="index.html">← Home</a>
+        <span>Chore chart</span>
+      </header>
+
+      <p class="storage-status" id="storage-status" role="status" aria-live="polite" hidden></p>
+      <h1 class="page-title">Chore chart</h1>
+
+      <section class="card" aria-labelledby="chores-heading">
+        <div class="card-header">
+          <h2 id="chores-heading">Assign a chore</h2>
+        </div>
+        <form class="list-form chore-form" id="chore-form">
+          <input class="list-input" type="text" placeholder="What needs doing?" aria-label="Chore" maxlength="200" required>
+          <select class="assignee-select" aria-label="Assign to">
+            <option value="J">J</option>
+            <option value="S">S</option>
+          </select>
+          <button class="add-button" type="submit">Add chore</button>
+        </form>
+        <ul class="item-list" id="chores-list" aria-label="Assigned chores"></ul>
+        <p class="empty-state" id="chores-empty">No chores yet</p>
+      </section>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>
