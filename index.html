@@ -50,8 +50,27 @@
       }
 
       .topbar {
-        justify-content: flex-end;
+        justify-content: space-between;
         margin-bottom: 20px;
+      }
+
+      .top-nav {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .top-nav a,
+      .detail-link {
+        color: var(--green);
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+      }
+
+      .top-nav a:hover,
+      .detail-link:hover {
+        text-decoration: underline;
       }
 
       .date-label {
@@ -83,6 +102,13 @@
 
       .card-header {
         padding: 14px 18px;
+      }
+
+      .card-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
       }
 
       .section-title {
@@ -130,8 +156,11 @@
 
       .list-input:focus-visible,
       .add-button:focus-visible,
+      .copy-button:focus-visible,
       .remove-button:focus-visible,
-      .list-item input:focus-visible {
+      .list-item input:focus-visible,
+      .top-nav a:focus-visible,
+      .detail-link:focus-visible {
         outline: 2px solid var(--green);
         outline-offset: 2px;
       }
@@ -148,12 +177,36 @@
         cursor: pointer;
       }
 
+      .copy-button {
+        padding: 7px 10px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: transparent;
+        color: var(--green);
+        font: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+
+      .copy-button:hover {
+        background: var(--green-soft);
+      }
+
       .item-list {
         display: grid;
         gap: 1px;
         margin: 0;
         padding: 0;
         list-style: none;
+      }
+
+      .list-scroll {
+        max-height: 210px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        border-top: 1px solid var(--line);
       }
 
       .list-item {
@@ -163,6 +216,10 @@
         min-height: 44px;
         padding: 8px 18px;
         border-top: 1px solid var(--line);
+      }
+
+      .list-scroll .list-item:first-child {
+        border-top: 0;
       }
 
       .list-item input {
@@ -201,15 +258,24 @@
 
       .empty-state {
         margin: 0;
-        padding: 0 18px 16px;
+        padding: 14px 18px;
         color: var(--muted);
         font-size: 13px;
+      }
+
+      .detail-link {
+        display: inline-block;
+        margin: 8px 18px 16px;
       }
 
       .storage-status {
         margin: 0 0 14px;
         color: #9a4f38;
         font-size: 13px;
+      }
+
+      .storage-status.success {
+        color: var(--green);
       }
 
       .calendar-frame {
@@ -260,6 +326,9 @@
   <body>
     <main class="page">
       <header class="topbar">
+        <nav class="top-nav" aria-label="Home pages">
+          <a href="chores.html">Chore chart</a>
+        </nav>
         <div class="date-label">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <rect x="3.5" y="5" width="17" height="16" rx="2.5" stroke="currentColor" stroke-width="1.6"/>
@@ -296,150 +365,59 @@
         <div class="side-panels">
           <section class="card todos" aria-labelledby="todos-heading">
             <div class="card-header">
-              <h2 class="section-title" id="todos-heading">
-                <span class="icon-wrap" aria-hidden="true">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
-                    <path d="m7 12 3.2 3.2L17.5 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                    <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/>
-                  </svg>
-                </span>
-                To-dos
-              </h2>
+              <div class="card-heading">
+                <h2 class="section-title" id="todos-heading">
+                  <span class="icon-wrap" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+                      <path d="m7 12 3.2 3.2L17.5 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                      <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/>
+                    </svg>
+                  </span>
+                  To-dos
+                </h2>
+                <button class="copy-button copy-list-button" type="button" data-list="todos">Copy all</button>
+              </div>
             </div>
             <form class="list-form" data-list="todos">
               <input class="list-input" name="item" type="text" placeholder="Add a to-do" aria-label="New to-do" maxlength="200" required>
               <button class="add-button" type="submit">Add</button>
             </form>
-            <ul class="item-list" id="todos-list" aria-label="To-do items"></ul>
-            <p class="empty-state" id="todos-empty">No tasks yet</p>
+            <div class="list-scroll">
+              <ul class="item-list" id="todos-list" aria-label="To-do items"></ul>
+              <p class="empty-state" id="todos-empty">No tasks yet</p>
+            </div>
+            <a class="detail-link" href="list.html?list=todos">View full to-do list</a>
           </section>
 
           <section class="card shopping" aria-labelledby="shopping-heading">
             <div class="card-header">
-              <h2 class="section-title" id="shopping-heading">
-                <span class="icon-wrap" aria-hidden="true">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
-                    <path d="M4 8.5h16l-1.2 11H5.2L4 8.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
-                    <path d="M9 9V6a3 3 0 0 1 6 0v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-                  </svg>
-                </span>
-                Shopping list
-              </h2>
+              <div class="card-heading">
+                <h2 class="section-title" id="shopping-heading">
+                  <span class="icon-wrap" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+                      <path d="M4 8.5h16l-1.2 11H5.2L4 8.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                      <path d="M9 9V6a3 3 0 0 1 6 0v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                    </svg>
+                  </span>
+                  Shopping list
+                </h2>
+                <button class="copy-button copy-list-button" type="button" data-list="shopping">Copy all</button>
+              </div>
             </div>
             <form class="list-form" data-list="shopping">
               <input class="list-input" name="item" type="text" placeholder="Add an item" aria-label="New shopping item" maxlength="200" required>
               <button class="add-button" type="submit">Add</button>
             </form>
-            <ul class="item-list" id="shopping-list" aria-label="Shopping items"></ul>
-            <p class="empty-state" id="shopping-empty">No items yet</p>
+            <div class="list-scroll">
+              <ul class="item-list" id="shopping-list" aria-label="Shopping items"></ul>
+              <p class="empty-state" id="shopping-empty">No items yet</p>
+            </div>
+            <a class="detail-link" href="list.html?list=shopping">View full shopping list</a>
           </section>
         </div>
       </div>
 
     </main>
-    <script>
-      const today = new Date();
-      const dateFormatter = new Intl.DateTimeFormat(undefined, {
-        weekday: "long",
-        month: "long",
-        day: "numeric",
-      });
-      document.getElementById("today").textContent = dateFormatter.format(today);
-      document.getElementById("today").dateTime = today.toISOString().slice(0, 10);
-
-      const storageKey = "home-dashboard-lists";
-      const storageStatus = document.getElementById("storage-status");
-      const lists = { todos: [], shopping: [] };
-
-      function showStorageError(action) {
-        storageStatus.textContent = `Your lists could not be ${action}. They are only available until this page is closed.`;
-        storageStatus.hidden = false;
-      }
-
-      function saveLists() {
-        try {
-          localStorage.setItem(storageKey, JSON.stringify(lists));
-          storageStatus.hidden = true;
-        } catch (error) {
-          showStorageError("saved");
-        }
-      }
-
-      try {
-        const savedLists = localStorage.getItem(storageKey);
-        if (savedLists) {
-          const parsedLists = JSON.parse(savedLists);
-          for (const listName of Object.keys(lists)) {
-            if (!Array.isArray(parsedLists[listName]) || !parsedLists[listName].every((item) =>
-              item && typeof item.text === "string" && typeof item.completed === "boolean"
-            )) {
-              throw new Error("Saved list data is invalid.");
-            }
-            lists[listName] = parsedLists[listName];
-          }
-        }
-      } catch (error) {
-        showStorageError("loaded");
-      }
-
-      function renderList(listName) {
-        const listElement = document.getElementById(`${listName}-list`);
-        const emptyMessage = document.getElementById(`${listName}-empty`);
-        listElement.replaceChildren();
-        emptyMessage.hidden = lists[listName].length > 0;
-
-        lists[listName].forEach((item, index) => {
-          const row = document.createElement("li");
-          row.className = `list-item${item.completed ? " completed" : ""}`;
-
-          const checkbox = document.createElement("input");
-          checkbox.type = "checkbox";
-          checkbox.checked = item.completed;
-          checkbox.setAttribute("aria-label", `Mark ${item.text} ${item.completed ? "incomplete" : "complete"}`);
-          checkbox.addEventListener("change", () => {
-            lists[listName][index].completed = checkbox.checked;
-            saveLists();
-            renderList(listName);
-          });
-
-          const text = document.createElement("span");
-          text.className = "item-text";
-          text.textContent = item.text;
-
-          const removeButton = document.createElement("button");
-          removeButton.className = "remove-button";
-          removeButton.type = "button";
-          removeButton.textContent = "Remove";
-          removeButton.setAttribute("aria-label", `Remove ${item.text}`);
-          removeButton.addEventListener("click", () => {
-            lists[listName].splice(index, 1);
-            saveLists();
-            renderList(listName);
-          });
-
-          row.append(checkbox, text, removeButton);
-          listElement.append(row);
-        });
-      }
-
-      document.querySelectorAll(".list-form").forEach((form) => {
-        form.addEventListener("submit", (event) => {
-          event.preventDefault();
-          const listName = form.dataset.list;
-          const input = form.querySelector(".list-input");
-          const text = input.value.trim();
-          if (!text) return;
-
-          lists[listName].push({ text, completed: false });
-          input.value = "";
-          saveLists();
-          renderList(listName);
-          input.focus();
-        });
-      });
-
-      renderList("todos");
-      renderList("shopping");
-    </script>
+    <script src="app.js"></script>
   </body>
 </html>
