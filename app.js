@@ -2,6 +2,7 @@ const LIST_STORAGE_KEY = "home-dashboard-lists";
 const CHORE_STORAGE_KEY = "home-dashboard-chores";
 const KID_STORAGE_KEY = "home-dashboard-kids";
 const THEME_STORAGE_KEY = "home-dashboard-theme";
+const HOME_TITLE_STORAGE_KEY = "home-dashboard-title";
 const listLabels = {
   todos: { title: "To-dos", empty: "No tasks yet", input: "Add a to-do" },
   shopping: { title: "Shopping list", empty: "No items yet", input: "Add an item" },
@@ -175,6 +176,10 @@ function bindListForm(form, lists) {
 }
 
 function initializeHome() {
+  initializeHomeTitle();
+  initializeCalendarRefresh();
+  initializeDataExport();
+
   const todayElement = document.getElementById("today");
   if (todayElement) {
     const today = new Date();
@@ -565,6 +570,100 @@ function applyTheme(preference = getThemePreference()) {
   });
 }
 
+function initializeHomeTitle() {
+  const titleElement = document.getElementById("home-title");
+  const editButton = document.getElementById("edit-title-button");
+  const editor = document.getElementById("title-editor");
+  const input = document.getElementById("title-input");
+  const cancelButton = document.getElementById("cancel-title-edit");
+  if (!titleElement || !editButton || !editor || !input) return;
+
+  const applyTitle = (title) => {
+    titleElement.textContent = title;
+    document.title = `${title} — Home`;
+  };
+
+  applyTitle(loadHomeTitle());
+
+  editButton.addEventListener("click", () => {
+    input.value = titleElement.textContent;
+    titleElement.hidden = true;
+    editButton.hidden = true;
+    editor.hidden = false;
+    input.focus();
+    input.select();
+  });
+
+  cancelButton.addEventListener("click", () => {
+    editor.hidden = true;
+    titleElement.hidden = false;
+    editButton.hidden = false;
+  });
+
+  editor.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const trimmedTitle = input.value.trim();
+    if (!trimmedTitle) return;
+
+    try {
+      localStorage.setItem(HOME_TITLE_STORAGE_KEY, trimmedTitle);
+    } catch (error) {
+      showStorageError("Could not save the home name.");
+    }
+
+    applyTitle(trimmedTitle);
+    editor.hidden = true;
+    titleElement.hidden = false;
+    editButton.hidden = false;
+  });
+}
+
+function initializeCalendarRefresh() {
+  const frame = document.getElementById("google-calendar-frame");
+  const refreshButton = document.getElementById("calendar-refresh-button");
+  if (!frame) return;
+
+  const baseSource = frame.dataset.baseSource || frame.src;
+  frame.dataset.baseSource = baseSource;
+
+  const formatCalendarDate = (date) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}${month}${day}`;
+  };
+
+  const getCalendarDate = () => {
+    const date = new Date();
+    if (date.getHours() >= 19) date.setDate(date.getDate() + 1);
+    return date;
+  };
+
+  let lastCalendarDate = "";
+
+  const refreshCalendar = () => {
+    const calendarDate = getCalendarDate();
+    const dateKey = formatCalendarDate(calendarDate);
+    lastCalendarDate = dateKey;
+
+    const url = new URL(baseSource, window.location.href);
+    url.searchParams.delete("refresh");
+    url.searchParams.delete("dates");
+    url.searchParams.set("dates", `${dateKey}/${dateKey}`);
+    url.searchParams.set("refresh", String(Date.now()));
+    frame.src = url.toString();
+  };
+
+  refreshCalendar();
+
+  if (refreshButton) refreshButton.addEventListener("click", refreshCalendar);
+  setInterval(refreshCalendar, 30 * 60 * 1000);
+  setInterval(() => {
+    const currentDate = formatCalendarDate(getCalendarDate());
+    if (currentDate !== lastCalendarDate) refreshCalendar();
+  }, 60 * 1000);
+}
+
 function initializeTheme() {
   applyTheme();
 
@@ -593,6 +692,53 @@ function initializeTheme() {
   setInterval(() => {
     if (getThemePreference() === "auto") applyTheme("auto");
   }, 60 * 1000);
+}
+
+function loadHomeTitle() {
+  try {
+    const stored = localStorage.getItem(HOME_TITLE_STORAGE_KEY);
+    return stored && stored.trim() ? stored.trim() : "My Home";
+  } catch (error) {
+    return "My Home";
+  }
+}
+
+function initializeDataExport() {
+  const button = document.getElementById("export-data-button");
+  if (!button) return;
+
+  button.addEventListener("click", () => {
+    const read = (key) => {
+      try {
+        const value = localStorage.getItem(key);
+        return value ? JSON.parse(value) : null;
+      } catch (error) {
+        return null;
+      }
+    };
+
+    const exported = {
+      exportedAt: new Date().toISOString(),
+      homeTitle: loadHomeTitle(),
+      themePreference: getThemePreference(),
+      lists: read(LIST_STORAGE_KEY),
+      kids: read(KID_STORAGE_KEY),
+      chores: read(CHORE_STORAGE_KEY),
+    };
+
+    const blob = new Blob([JSON.stringify(exported, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    const safeTitle = exported.homeTitle.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "") || "home";
+    link.href = url;
+    link.download = `${safeTitle.toLowerCase()}-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+
+    showCopyMessage("Export saved.");
+  });
 }
 
 const page = document.body.dataset.page;
