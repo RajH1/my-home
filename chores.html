@@ -12,24 +12,60 @@
       <header class="topbar">
         <a href="index.html">← Home</a>
         <span>Chore chart</span>
+        <button class="theme-toggle" type="button" aria-label="Switch color theme" title="Theme">
+          <span class="theme-icon" aria-hidden="true">☀</span>
+          <span class="theme-label">Auto</span>
+        </button>
       </header>
 
       <p class="storage-status" id="storage-status" role="status" aria-live="polite" hidden></p>
       <h1 class="page-title">Chore chart</h1>
+
+      <details class="kids-card">
+        <summary class="kids-summary">
+          <span>
+            <span class="eyebrow">Family</span>
+            <span class="kids-summary-title">Manage kids</span>
+          </span>
+          <span class="kids-summary-action">Edit</span>
+        </summary>
+        <div class="kids-content">
+          <form class="kids-form" id="kid-form">
+            <input class="list-input" id="kid-name" type="text" maxlength="40" placeholder="Add a kid's name" aria-label="Kid name" required>
+            <button class="add-button" type="submit">Add kid</button>
+          </form>
+          <div class="kid-list" id="kid-list"></div>
+        </div>
+      </details>
 
       <section class="card" aria-labelledby="chores-heading">
         <div class="card-header">
           <h2 id="chores-heading">Assign a chore</h2>
         </div>
         <form class="list-form chore-form" id="chore-form">
-          <input class="list-input" type="text" placeholder="What needs doing?" aria-label="Chore" maxlength="200" required>
-          <select class="assignee-select" aria-label="Assign to">
-            <option value="J">J</option>
-            <option value="S">S</option>
+          <input class="list-input chore-name-input" type="text" placeholder="What needs doing?" aria-label="Chore" maxlength="200" required>
+          <select class="assignee-select" id="chore-assignee" aria-label="Assign to">
+            <option value="">Add a kid first</option>
           </select>
+          <label class="datetime-field">
+            <span>Due</span>
+            <input class="datetime-input" id="chore-due" type="datetime-local" aria-label="Chore due date and time" required>
+          </label>
           <button class="add-button" type="submit">Add chore</button>
         </form>
-        <ul class="item-list" id="chores-list" aria-label="Assigned chores"></ul>
+        <div class="board-heading">
+          <div>
+            <p class="eyebrow">Upcoming</p>
+            <h2>Chore board</h2>
+          </div>
+          <div class="board-controls">
+            <select class="kid-filter" id="chore-filter" aria-label="Show chores for">
+              <option value="all">All kids</option>
+            </select>
+            <span class="board-count" id="board-count">0 chores</span>
+          </div>
+        </div>
+        <ul class="item-list chore-board" id="chores-list" aria-label="Assigned chores"></ul>
         <p class="empty-state" id="chores-empty">No chores yet</p>
       </section>
     </main>

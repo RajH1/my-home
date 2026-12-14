@@ -11,16 +11,30 @@
     <title>Home — Your everyday dashboard</title>
     <style>
       :root {
-        color-scheme: light;
-        --ink: #26352f;
-        --muted: #78827b;
-        --paper: #f5f4ef;
+        --paper: #f3f5f1;
         --card: #fffefa;
-        --line: #e9e8e1;
-        --green: #587563;
-        --green-soft: #edf2ed;
-        --peach: #f5e9dd;
-        --shadow: 0 18px 50px rgb(46 57 49 / 5%);
+        --ink: #1f3028;
+        --muted: #7a867f;
+        --green: #4f745f;
+        --green-soft: #eaf1ec;
+        --line: #e6eae4;
+        --shadow: 0 14px 38px rgb(38 62 49 / 7%), 0 2px 8px rgb(38 62 49 / 3%);
+      }
+
+      :root[data-theme="dark"] {
+        --paper: #111915;
+        --card: #1b2520;
+        --ink: #edf2ee;
+        --muted: #aab6ae;
+        --green: #91b39f;
+        --green-soft: #29382f;
+        --line: #34443b;
+        --shadow: 0 14px 38px rgb(0 0 0 / 22%), 0 2px 8px rgb(0 0 0 / 12%);
+        color-scheme: dark;
+      }
+
+      :root[data-theme="light"] {
+        color-scheme: light;
       }
 
       * {
@@ -30,14 +44,17 @@
       body {
         margin: 0;
         background:
-          radial-gradient(ellipse at 86% 0%, rgb(226 232 219 / 55%), transparent 35rem),
-          var(--paper);
+          radial-gradient(circle at 92% 4%, rgb(206 221 210 / 55%), transparent 28rem),
+          linear-gradient(145deg, #f7f8f5 0%, var(--paper) 70%);
+        min-height: 100vh;
         color: var(--ink);
         font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
         -webkit-font-smoothing: antialiased;
       }
 
       .page {
+        max-width: 1180px;
+        padding-top: 28px;
         width: min(1120px, calc(100% - 48px));
         margin: 0 auto;
         padding: 24px 0 32px;
@@ -52,6 +69,7 @@
       .topbar {
         justify-content: space-between;
         margin-bottom: 20px;
+        min-height: 44px;
       }
 
       .top-nav {
@@ -59,6 +77,18 @@
         align-items: center;
         gap: 14px;
       }
+
+      .top-nav a {
+        white-space: nowrap;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: rgb(255 255 255 / 72%);
+        padding: 9px 12px;
+        color: var(--ink);
+        transition: transform 160ms ease, background 160ms ease;
+      }
+
+      .top-nav a:hover { transform: translateY(-1px); background: white; text-decoration: none; }
 
       .top-nav a,
       .detail-link {
@@ -93,6 +123,9 @@
       }
 
       .card {
+        border-radius: 20px;
+        border-color: rgb(223 229 223 / 90%);
+        box-shadow: var(--shadow);
         overflow: hidden;
         border: 1px solid rgb(233 232 225 / 85%);
         border-radius: 18px;
@@ -101,7 +134,7 @@
       }
 
       .card-header {
-        padding: 14px 18px;
+        padding: 11px 14px 8px;
       }
 
       .card-heading {
@@ -116,17 +149,17 @@
         align-items: center;
         gap: 10px;
         margin: 0;
-        font-size: 15px;
+        font-size: 16px;
         font-weight: 650;
         letter-spacing: -0.02em;
       }
 
       .icon-wrap {
         display: grid;
-        width: 32px;
-        height: 32px;
+        width: 34px;
+        height: 34px;
         place-items: center;
-        border-radius: 10px;
+        border-radius: 11px;
         background: var(--green-soft);
         color: var(--green);
       }
@@ -138,17 +171,18 @@
 
       .list-form {
         display: flex;
-        gap: 8px;
-        padding: 0 18px 14px;
+        gap: 6px;
+        padding: 8px 14px 10px;
       }
 
       .list-input {
         min-width: 0;
         flex: 1;
-        padding: 9px 11px;
+        min-height: 38px;
+        padding: 7px 10px;
         border: 1px solid var(--line);
         border-radius: 10px;
-        background: white;
+        background: #fbfcfa;
         color: var(--ink);
         font: inherit;
         font-size: 13px;
@@ -166,21 +200,22 @@
       }
 
       .add-button {
-        padding: 8px 13px;
+        min-height: 38px;
+        padding: 7px 11px;
         border: 0;
         border-radius: 10px;
         background: var(--green);
         color: white;
         font: inherit;
         font-size: 13px;
-        font-weight: 600;
+        font-weight: 650;
         cursor: pointer;
       }
 
       .copy-button {
         padding: 7px 10px;
         border: 1px solid var(--line);
-        border-radius: 9px;
+        border-radius: 999px;
         background: transparent;
         color: var(--green);
         font: inherit;
@@ -203,19 +238,33 @@
       }
 
       .list-scroll {
-        max-height: 210px;
-        overflow-y: auto;
-        overscroll-behavior: contain;
-        border-top: 1px solid var(--line);
+        max-height: 190px;
+        overflow-y: scroll;
+        scrollbar-gutter: stable;
+        scrollbar-width: thin;
+        scrollbar-color: #bdc7bf transparent;
+      }
+
+      .list-scroll::-webkit-scrollbar {
+        width: 8px;
+      }
+
+      .list-scroll::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .list-scroll::-webkit-scrollbar-thumb {
+        border: 2px solid transparent;
+        border-radius: 999px;
+        background: #bdc7bf;
+        background-clip: padding-box;
       }
 
       .list-item {
         display: flex;
         align-items: center;
-        gap: 10px;
-        min-height: 44px;
-        padding: 8px 18px;
-        border-top: 1px solid var(--line);
+        min-height: 42px;
+        padding: 6px 14px;
       }
 
       .list-scroll .list-item:first-child {
@@ -241,6 +290,7 @@
       }
 
       .remove-button {
+        margin-left: auto;
         padding: 5px 8px;
         border: 0;
         border-radius: 8px;
@@ -257,15 +307,12 @@
       }
 
       .empty-state {
-        margin: 0;
-        padding: 14px 18px;
-        color: var(--muted);
-        font-size: 13px;
+        padding: 11px 14px;
       }
 
       .detail-link {
-        display: inline-block;
-        margin: 8px 18px 16px;
+        margin: 6px 14px 10px;
+        font-size: 12px;
       }
 
       .storage-status {
@@ -281,53 +328,59 @@
       .calendar-frame {
         display: block;
         width: 100%;
-        height: min(68vh, 620px);
-        min-height: 500px;
+        height: clamp(520px, calc(100vh - 180px), 700px);
+        min-height: 520px;
         border: 0;
         border-top: 1px solid var(--line);
-        background: #fffefa;
+        background: white;
       }
 
-      svg {
-        display: block;
+      .calendar-connect {
+        display: none;
+      }
+
+      .calendar-connect-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 16px;
+      }
+
+      .calendar-connect h3 { font-size: 18px; }
+      .calendar-connect p { max-width: 360px; font-size: 13px; }
+
+      .calendar-button {
+        min-height: 40px;
+        margin-top: 4px;
+        padding: 0 14px;
+        border-radius: 10px;
+        font-size: 13px;
       }
 
       @media (max-width: 860px) {
-        .page {
-          width: min(100% - 32px, 760px);
-        }
-
-        .dashboard {
-          grid-template-columns: 1fr;
-        }
-
-        .side-panels {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: 16px;
-        }
+        .page { width: min(100% - 24px, 760px); padding-top: 14px; }
+        .topbar { margin-bottom: 12px; }
+        .dashboard { grid-template-columns: 1fr; gap: 12px; }
+        .side-panels { grid-template-columns: 1fr 1fr; gap: 12px; }
+        .calendar-connect { min-height: 360px; }
+        .card-header { padding: 9px 12px 7px; }
+        .icon-wrap { width: 30px; height: 30px; }
       }
 
-      @media (max-width: 520px) {
-        .date-label {
-          font-size: 11px;
-        }
-
-        .side-panels {
-          grid-template-columns: 1fr;
-        }
-
-        .calendar-frame {
-          height: 62vh;
-          min-height: 500px;
-        }
+      @media (max-width: 620px) {
+        .topbar { align-items: flex-start; gap: 8px; }
+        .top-nav { gap: 6px; }
+        .top-nav a { font-size: 12px; padding: 7px 9px; }
+        .side-panels { grid-template-columns: 1fr; }
+        .calendar-connect { min-height: 340px; }
       }
     </style>
   </head>
-  <body>
+  <body data-page="home">
     <main class="page">
       <header class="topbar">
         <nav class="top-nav" aria-label="Home pages">
           <a href="chores.html">Chore chart</a>
+          <a href="https://accounts.google.com/ServiceLogin?service=cl&amp;continue=https%3A%2F%2Fcalendar.google.com%2Fcalendar%2Fu%2F0%2Fr">Open Google Calendar ↗</a>
         </nav>
         <div class="date-label">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -335,6 +388,12 @@
             <path d="M7.5 3v4M16.5 3v4M3.5 10h17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
           </svg>
           <time id="today"></time>
+        </div>
+        <div class="topbar-actions">
+          <button class="theme-toggle" type="button" aria-label="Switch color theme" title="Theme">
+            <span class="theme-icon" aria-hidden="true">☀</span>
+            <span class="theme-label">Auto</span>
+          </button>
         </div>
       </header>
 
@@ -352,6 +411,21 @@
               </span>
               Calendar
             </h2>
+          </div>
+          <div class="calendar-connect">
+            <div class="calendar-connect-icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                <rect x="3.5" y="5" width="17" height="16" rx="3" stroke="currentColor" stroke-width="1.7"/>
+                <path d="M7.5 3v4M16.5 3v4M3.5 10h17M8 14h2M14 14h2M8 17h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div>
+              <h3>Keep family plans together</h3>
+              <p>Open your Google Calendar to sign in and manage events directly.</p>
+            </div>
+            <a class="calendar-button" href="https://accounts.google.com/ServiceLogin?service=cl&amp;continue=https%3A%2F%2Fcalendar.google.com%2Fcalendar%2Fu%2F0%2Fr">
+              Sign in to Google Calendar
+            </a>
           </div>
           <iframe
             class="calendar-frame"

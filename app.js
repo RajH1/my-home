@@ -1,5 +1,7 @@
 const LIST_STORAGE_KEY = "home-dashboard-lists";
 const CHORE_STORAGE_KEY = "home-dashboard-chores";
+const KID_STORAGE_KEY = "home-dashboard-kids";
+const THEME_STORAGE_KEY = "home-dashboard-theme";
 const listLabels = {
   todos: { title: "To-dos", empty: "No tasks yet", input: "Add a to-do" },
   shopping: { title: "Shopping list", empty: "No items yet", input: "Add an item" },
@@ -220,16 +222,156 @@ function initializeListPage() {
 }
 
 function isValidChore(chore) {
-  return isValidListItem(chore) && ["J", "S"].includes(chore.assignedTo);
+  return isValidListItem(chore)
+    && typeof chore.assignedTo === "string"
+    && (chore.assignedAt === undefined || typeof chore.assignedAt === "string")
+    && (chore.dueAt === undefined || typeof chore.dueAt === "string")
+    && (chore.id === undefined || typeof chore.id === "string");
 }
 
-function renderChores(chores) {
+function formatChoreDate(value) {
+  if (!value) return "Not scheduled";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Not scheduled";
+  return new Intl.DateTimeFormat(undefined, {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(date);
+}
+
+function loadKids() {
+  return loadStoredData(
+    KID_STORAGE_KEY,
+    (data) => Array.isArray(data) && data.every((kid) =>
+      kid && typeof kid.id === "string" && typeof kid.name === "string"
+    ),
+    "kid profiles",
+    []
+  );
+}
+
+function saveKids(kids) {
+  saveStoredData(KID_STORAGE_KEY, kids, "kid profiles");
+}
+
+function getKid(kids, id) {
+  return kids.find((kid) => kid.id === id);
+}
+
+function renderKids(kids, onChange) {
+  const list = document.getElementById("kid-list");
+  const select = document.getElementById("chore-assignee");
+  if (!list) return;
+
+  list.replaceChildren();
+
+  if (kids.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "kid-empty";
+    empty.textContent = "No kids added yet";
+    list.append(empty);
+  }
+
+  kids.forEach((kid) => {
+    const chip = document.createElement("div");
+    chip.className = "kid-chip";
+
+    const avatar = document.createElement("span");
+    avatar.className = "kid-avatar";
+    avatar.textContent = kid.name.trim().charAt(0).toUpperCase() || "?";
+
+    const name = document.createElement("span");
+    name.className = "kid-name";
+    name.textContent = kid.name;
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "kid-remove";
+    remove.textContent = "×";
+    remove.setAttribute("aria-label", `Remove ${kid.name}`);
+    remove.addEventListener("click", () => {
+      const nextKids = kids.filter((item) => item.id !== kid.id);
+      saveKids(nextKids);
+      onChange(nextKids);
+    });
+
+    chip.append(avatar, name, remove);
+    list.append(chip);
+  });
+
+  if (select) {
+    const previousValue = select.value;
+    select.replaceChildren();
+    if (kids.length === 0) {
+      const option = document.createElement("option");
+      option.value = "";
+      option.textContent = "Add a kid first";
+      select.append(option);
+      select.disabled = true;
+    } else {
+      select.disabled = false;
+      kids.forEach((kid) => {
+        const option = document.createElement("option");
+        option.value = kid.id;
+        option.textContent = kid.name;
+        select.append(option);
+      });
+      if (getKid(kids, previousValue)) select.value = previousValue;
+    }
+  }
+
+  const filter = document.getElementById("chore-filter");
+  if (filter) {
+    const previousFilter = filter.value;
+    filter.replaceChildren();
+    const allOption = document.createElement("option");
+    allOption.value = "all";
+    allOption.textContent = "All kids";
+    filter.append(allOption);
+    kids.forEach((kid) => {
+      const option = document.createElement("option");
+      option.value = kid.id;
+      option.textContent = kid.name;
+      filter.append(option);
+    });
+    if (previousFilter !== "all" && getKid(kids, previousFilter)) {
+      filter.value = previousFilter;
+    }
+  }
+}
+
+function renderChores(chores, kids) {
   const listElement = document.getElementById("chores-list");
   const emptyMessage = document.getElementById("chores-empty");
+  const boardCount = document.getElementById("board-count");
   listElement.replaceChildren();
-  emptyMessage.hidden = chores.length > 0;
 
-  chores.forEach((chore, index) => {
+  const filter = document.getElementById("chore-filter");
+  const selectedKid = filter ? filter.value : "all";
+  const visibleChores = selectedKid && selectedKid !== "all"
+    ? chores.filter((chore) => chore.assignedTo === selectedKid)
+    : chores;
+
+  emptyMessage.hidden = visibleChores.length > 0;
+  emptyMessage.textContent = selectedKid === "all" || !selectedKid
+    ? "No chores yet"
+    : "No chores assigned to this kid";
+
+  if (boardCount) {
+    boardCount.textContent = `${visibleChores.length} chore${visibleChores.length === 1 ? "" : "s"}`;
+  }
+
+  const orderedChores = [...visibleChores].sort((a, b) => {
+    const aDue = a.dueAt ? new Date(a.dueAt).getTime() : Number.MAX_SAFE_INTEGER;
+    const bDue = b.dueAt ? new Date(b.dueAt).getTime() : Number.MAX_SAFE_INTEGER;
+    if (a.completed !== b.completed) return a.completed ? 1 : -1;
+    return aDue - bDue;
+  });
+
+  orderedChores.forEach((chore) => {
     const row = document.createElement("li");
     row.className = `list-item chore-item${chore.completed ? " completed" : ""}`;
 
@@ -238,18 +380,42 @@ function renderChores(chores) {
     checkbox.checked = chore.completed;
     checkbox.setAttribute("aria-label", `Mark ${chore.text} ${chore.completed ? "incomplete" : "complete"}`);
     checkbox.addEventListener("change", () => {
-      chores[index].completed = checkbox.checked;
+      chore.completed = checkbox.checked;
+      if (checkbox.checked) chore.completedAt = new Date().toISOString();
+      else delete chore.completedAt;
       saveStoredData(CHORE_STORAGE_KEY, chores, "chores");
-      renderChores(chores);
+      renderChores(chores, kids);
     });
+
+    const main = document.createElement("div");
+    main.className = "chore-main";
 
     const text = document.createElement("span");
     text.className = "item-text";
     text.textContent = chore.text;
 
+    const dates = document.createElement("div");
+    dates.className = "chore-dates";
+
+    const assigned = document.createElement("span");
+    assigned.textContent = `Assigned ${formatChoreDate(chore.assignedAt)}`;
+
+    const due = document.createElement("span");
+    due.className = "chore-due";
+    due.textContent = `Due ${formatChoreDate(chore.dueAt)}`;
+    if (!chore.completed && chore.dueAt && new Date(chore.dueAt).getTime() < Date.now()) {
+      due.classList.add("overdue");
+      due.textContent = `Overdue · ${formatChoreDate(chore.dueAt)}`;
+    }
+
+    dates.append(assigned, due);
+    main.append(text, dates);
+
     const assignee = document.createElement("span");
-    assignee.className = `assignee assignee-${chore.assignedTo.toLowerCase()}`;
-    assignee.textContent = chore.assignedTo;
+    assignee.className = "assignee";
+    const kid = getKid(kids, chore.assignedTo);
+    assignee.textContent = kid ? kid.name.charAt(0).toUpperCase() : "?";
+    assignee.title = kid ? kid.name : "Unassigned";
 
     const removeButton = document.createElement("button");
     removeButton.className = "remove-button";
@@ -257,43 +423,180 @@ function renderChores(chores) {
     removeButton.textContent = "Remove";
     removeButton.setAttribute("aria-label", `Remove ${chore.text}`);
     removeButton.addEventListener("click", () => {
-      chores.splice(index, 1);
+      const originalIndex = chores.indexOf(chore);
+      if (originalIndex >= 0) chores.splice(originalIndex, 1);
       saveStoredData(CHORE_STORAGE_KEY, chores, "chores");
-      renderChores(chores);
+      renderChores(chores, kids);
     });
 
-    row.append(checkbox, text, assignee, removeButton);
+    row.append(checkbox, main, assignee, removeButton);
     listElement.append(row);
   });
 }
 
 function initializeChores() {
-  const chores = loadStoredData(
+  let kids = loadKids();
+  let chores = loadStoredData(
     CHORE_STORAGE_KEY,
     (data) => Array.isArray(data) && data.every(isValidChore),
     "chores",
     []
   );
+
+  chores = chores.map((chore) => {
+    const normalized = { ...chore };
+    if (!normalized.id) normalized.id = `chore-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    if (!normalized.assignedAt) normalized.assignedAt = new Date().toISOString();
+    if (!normalized.dueAt) {
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      tomorrow.setHours(18, 0, 0, 0);
+      normalized.dueAt = tomorrow.toISOString();
+    }
+    return normalized;
+  });
+  saveStoredData(CHORE_STORAGE_KEY, chores, "chores");
+
+  // Preserve chores created by the original J/S version by opening with those names.
+  if (kids.length === 0) {
+    const legacyIds = [...new Set(chores.map((chore) => chore.assignedTo).filter((id) => id === "J" || id === "S"))];
+    if (legacyIds.length > 0) {
+      kids = legacyIds.map((id) => ({ id, name: id === "J" ? "Kid 1" : "Kid 2" }));
+      saveKids(kids);
+    }
+  }
+
+  const refreshKids = (nextKids) => {
+    kids = nextKids;
+    const validIds = new Set(kids.map((kid) => kid.id));
+    chores = chores.filter((chore) => validIds.has(chore.assignedTo));
+    saveStoredData(CHORE_STORAGE_KEY, chores, "chores");
+    renderKids(kids, refreshKids);
+    renderChores(chores, kids);
+  };
+
+  const kidForm = document.getElementById("kid-form");
+  kidForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const input = document.getElementById("kid-name");
+    const name = input.value.trim();
+    if (!name) return;
+
+    const id = `kid-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const nextKids = [...kids, { id, name }];
+    saveKids(nextKids);
+    input.value = "";
+    refreshKids(nextKids);
+  });
+
   const form = document.getElementById("chore-form");
+  const dueInput = document.getElementById("chore-due");
+  const defaultDue = new Date();
+  defaultDue.setDate(defaultDue.getDate() + 1);
+  defaultDue.setHours(18, 0, 0, 0);
+  const toLocalDatetimeValue = (date) => {
+    const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+    return local.toISOString().slice(0, 16);
+  };
+  dueInput.value = toLocalDatetimeValue(defaultDue);
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    const input = form.querySelector(".list-input");
-    const assignee = form.querySelector("select");
+    const input = form.querySelector(".chore-name-input");
+    const assignee = document.getElementById("chore-assignee");
     const text = input.value.trim();
-    if (!text) return;
+    if (!text || !assignee.value || !dueInput.value) return;
 
-    chores.push({ text, assignedTo: assignee.value, completed: false });
+    chores.push({
+      id: `chore-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      text,
+      assignedTo: assignee.value,
+      assignedAt: new Date().toISOString(),
+      dueAt: new Date(dueInput.value).toISOString(),
+      completed: false,
+    });
     input.value = "";
     saveStoredData(CHORE_STORAGE_KEY, chores, "chores");
-    renderChores(chores);
+    renderChores(chores, kids);
     input.focus();
   });
 
-  renderChores(chores);
+  const choreFilter = document.getElementById("chore-filter");
+  if (choreFilter) {
+    choreFilter.addEventListener("change", () => renderChores(chores, kids));
+  }
+
+  renderKids(kids, refreshKids);
+  renderChores(chores, kids);
+}
+
+function getAutomaticTheme() {
+  const hour = new Date().getHours();
+  return hour < 7 || hour >= 19 ? "dark" : "light";
+}
+
+function getThemePreference() {
+  try {
+    const stored = localStorage.getItem(THEME_STORAGE_KEY);
+    return stored === "light" || stored === "dark" ? stored : "auto";
+  } catch (error) {
+    return "auto";
+  }
+}
+
+function applyTheme(preference = getThemePreference()) {
+  const resolvedTheme = preference === "auto" ? getAutomaticTheme() : preference;
+  document.documentElement.dataset.theme = resolvedTheme;
+
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) {
+    metaTheme.setAttribute("content", resolvedTheme === "dark" ? "#111915" : "#f3f5f1");
+  }
+
+  document.querySelectorAll(".theme-toggle").forEach((button) => {
+    const icon = button.querySelector(".theme-icon");
+    const label = button.querySelector(".theme-label");
+    if (icon) icon.textContent = resolvedTheme === "dark" ? "☾" : "☀";
+    if (label) label.textContent = preference === "auto" ? `Auto · ${resolvedTheme}` : resolvedTheme;
+    button.setAttribute("aria-label", `Current theme: ${resolvedTheme}. Switch theme`);
+    button.title = preference === "auto"
+      ? `Automatic theme: ${resolvedTheme}. Click to choose manually.`
+      : `${resolvedTheme} theme. Click to switch.`;
+  });
+}
+
+function initializeTheme() {
+  applyTheme();
+
+  document.querySelectorAll(".theme-toggle").forEach((button) => {
+    button.addEventListener("click", () => {
+      const preference = getThemePreference();
+      let next;
+      if (preference === "auto") {
+        next = getAutomaticTheme() === "dark" ? "light" : "dark";
+      } else if (preference === "light") {
+        next = "dark";
+      } else {
+        next = "auto";
+      }
+
+      try {
+        if (next === "auto") localStorage.removeItem(THEME_STORAGE_KEY);
+        else localStorage.setItem(THEME_STORAGE_KEY, next);
+      } catch (error) {
+        // The theme still applies for this visit if storage is unavailable.
+      }
+      applyTheme(next);
+    });
+  });
+
+  setInterval(() => {
+    if (getThemePreference() === "auto") applyTheme("auto");
+  }, 60 * 1000);
 }
 
 const page = document.body.dataset.page;
 if (page === "home") initializeHome();
 if (page === "list") initializeListPage();
 if (page === "chores") initializeChores();
+initializeTheme();
